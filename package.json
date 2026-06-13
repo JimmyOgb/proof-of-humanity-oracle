@@ -1,0 +1,21 @@
+{
+  "name": "proof-of-humanity-oracle",
+  "version": "1.0.0",
+  "description": "GenLayer Intelligent Contract that uses multi-node AI consensus to verify wallet humanity — no centralized authority, no hardcoded rules.",
+  "keywords": [
+    "genlayer", "proof-of-humanity", "sybil-detection",
+    "blockchain", "ai", "consensus", "web3", "identity", "oracle"
+  ],
+  "homepage": "https://genpoh.lovable.app/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JimmyOgb/proof-of-humanity-oracle"
+  },
+  "license": "MIT",
+  "scripts": {
+    "dev": "npx serve frontend/",
+    "start": "npx serve frontend/",
+    "deploy:netlify": "netlify deploy --prod --dir frontend/",
+    "deploy:vercel": "vercel --prod"
+  }
+}

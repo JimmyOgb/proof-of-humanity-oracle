@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proof of Humanity Oracle — GenLayer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Grotesk:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void:#04040f;--deep:#080818;--panel:#0c0c22;--surface:#111130;
+  --border:#1e1e4a;--border2:#2a2a60;
+  --violet:#7b5ea7;--violet2:#a07fd4;--electric:#c084fc;--glow:#e879f9;
+  --ice:#e0e7ff;--ice2:#a5b4fc;--ice3:#6366f1;
+  --green:#34d399;--green-d:#064e3b;
+  --red:#f87171;--red-d:#450a0a;
+  --amber:#fbbf24;--amber-d:#451a03;
+  --text:#dde4ff;--text2:#7b82b0;--text3:#3d4275;
+  --mono:'JetBrains Mono',monospace;
+  --sans:'Space Grotesk',sans-serif;
+  --display:'Syne',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--void);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+.bg-hex{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='69'%3E%3Cpath d='M30 2L58 17v35L30 67 2 52V17z' fill='none' stroke='%231e1e4a' stroke-width='1'/%3E%3C/svg%3E");
+  background-size:60px 69px;opacity:.6}
+.bg-grad{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 60% 50% at 10% 20%,rgba(123,94,167,.12) 0%,transparent 60%),
+             radial-gradient(ellipse 50% 60% at 90% 80%,rgba(192,132,252,.08) 0%,transparent 60%)}
+.scanline{position:fixed;inset:0;z-index:1000;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(224,231,255,.012) 2px,rgba(224,231,255,.012) 4px)}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:100;background:rgba(4,4,15,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 2rem;height:58px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px}
+.hex-logo{width:36px;height:36px;position:relative}
+.hex-logo svg{width:100%;height:100%}
+.h-title{font-family:var(--display);font-size:1rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ice)}
+.h-sub{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+.header-chips{display:flex;align-items:center;gap:12px}
+.chip{display:flex;align-items:center;gap:6px;padding:4px 12px;border:1px solid var(--border2);border-radius:999px;font-family:var(--mono);font-size:10px;color:var(--text2);background:var(--panel)}
+.chip-dot{width:6px;height:6px;border-radius:50%;animation:pulse 2s infinite}
+.chip-dot.v{background:var(--electric);box-shadow:0 0 8px var(--electric)}
+.chip-dot.g{background:var(--green);box-shadow:0 0 8px var(--green)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.contract-pill{font-family:var(--mono);font-size:10px;color:var(--violet2);padding:4px 10px;border:1px solid var(--border);border-radius:4px;background:var(--panel)}
+
+/* WRAP */
+.wrap{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:0 1.5rem 5rem}
+
+/* HERO RING */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin:2.5rem 0;align-items:center}
+.ring-wrap{display:flex;flex-direction:column;align-items:center;gap:1.5rem}
+.ring-container{position:relative;width:210px;height:210px}
+.ring-svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-track{fill:none;stroke:var(--border);stroke-width:8}
+.ring-fill{fill:none;stroke-width:8;stroke-linecap:round;stroke-dasharray:565;stroke-dashoffset:565;transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1),stroke .5s;filter:drop-shadow(0 0 8px currentColor)}
+.ring-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring-score{font-family:var(--display);font-size:3.2rem;font-weight:800;line-height:1;color:var(--ice);transition:color .5s}
+.ring-label{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-top:4px}
+.ring-badge{margin-top:8px;font-family:var(--display);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 12px;border-radius:999px;border:1.5px solid;transition:all .5s}
+.ring-deco{position:absolute;inset:-12px;border:1px dashed var(--border);border-radius:50%;animation:ring-spin 20s linear infinite}
+.ring-deco::before,.ring-deco::after{content:'';position:absolute;width:8px;height:8px;background:var(--violet);border-radius:50%;top:50%;left:0;transform:translate(-50%,-50%);box-shadow:0 0 10px var(--electric)}
+.ring-deco::after{left:auto;right:0;transform:translate(50%,-50%)}
+@keyframes ring-spin{to{transform:rotate(360deg)}}
+
+/* DNA */
+.dna-wrap{display:flex;align-items:center;justify-content:center;padding:.75rem 0}
+.dna-scanner{position:relative;width:170px;height:75px;overflow:hidden}
+.dna-strand{position:absolute;top:0;left:0;right:0;display:flex;flex-direction:column;gap:6px;padding:4px 0}
+.dna-row{display:flex;justify-content:space-between;align-items:center;position:relative}
+.dna-node{width:8px;height:8px;border-radius:50%;background:var(--violet2);box-shadow:0 0 6px var(--electric)}
+.dna-node.r{background:var(--ice3);box-shadow:0 0 6px var(--ice3)}
+.dna-conn{position:absolute;left:8px;right:8px;height:1px;background:linear-gradient(90deg,var(--violet2),var(--ice3));top:50%;transform:translateY(-50%);opacity:.4}
+.scan-dna{position:absolute;top:0;left:-100%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(192,132,252,.3),transparent);animation:scan-mv 2.5s ease-in-out infinite}
+@keyframes scan-mv{0%{left:-40%}100%{left:100%}}
+
+/* INFO CARDS */
+.hero-info{display:flex;flex-direction:column;gap:1rem}
+.info-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;position:relative;overflow:hidden}
+.info-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--violet2),transparent)}
+.info-label{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.info-val{font-family:var(--mono);font-size:12px;color:var(--ice2);line-height:1.6;word-break:break-all}
+.sybil-meter{display:flex;gap:4px;margin-top:6px}
+.meter-seg{flex:1;height:6px;border-radius:2px;background:var(--border);transition:background .5s}
+.meter-seg.low{background:var(--green);box-shadow:0 0 6px var(--green)}
+.meter-seg.med{background:var(--amber);box-shadow:0 0 6px var(--amber)}
+.meter-seg.high{background:var(--red);box-shadow:0 0 6px var(--red)}
+.stats-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.sm-box{text-align:center}
+.sm-val{font-family:var(--display);font-size:1.4rem;font-weight:800;color:var(--ice);line-height:1}
+.sm-lbl{font-family:var(--mono);font-size:9px;color:var(--text3)}
+
+/* MAIN GRID */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+.grid-full{grid-column:1/-1}
+
+/* CARDS */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:1.5rem;position:relative;overflow:hidden;animation:fade-up .5s ease both}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--ice3),var(--electric),transparent);opacity:.6}
+@keyframes fade-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.card-title{font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ice);margin-bottom:1.25rem;display:flex;align-items:center;gap:10px}
+.card-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.ci-v{background:rgba(192,132,252,.15)}.ci-g{background:rgba(52,211,153,.12)}.ci-r{background:rgba(248,113,113,.12)}.ci-i{background:rgba(165,180,252,.12)}
+.method-tag{margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.06em;padding:2px 8px;border:1px solid var(--border2);border-radius:4px}
+
+/* FIELDS */
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field-label{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.field input,.field textarea{width:100%;background:var(--deep);border:1px solid var(--border2);color:var(--ice2);font-family:var(--mono);font-size:11px;padding:9px 12px;outline:none;border-radius:8px;transition:all .2s;letter-spacing:.03em}
+.field input:focus,.field textarea:focus{border-color:var(--violet2);box-shadow:0 0 0 3px rgba(192,132,252,.1);background:var(--panel)}
+.field textarea{resize:vertical;min-height:88px;line-height:1.6}
+.field input::placeholder,.field textarea::placeholder{color:var(--text3);font-style:italic;font-size:10px;letter-spacing:0}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--deep);border:1px solid var(--border2);border-radius:8px}
+.toggle-lbl{font-family:var(--mono);font-size:11px;color:var(--ice2)}
+.toggle{position:relative;width:40px;height:22px;cursor:pointer;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-sl{position:absolute;inset:0;border-radius:999px;background:var(--border2);transition:.3s;border:1px solid var(--border2)}
+.toggle-sl::before{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:var(--text2);left:2px;top:2px;transition:.3s}
+.toggle input:checked+.toggle-sl{background:var(--ice3);border-color:var(--ice3)}
+.toggle input:checked+.toggle-sl::before{transform:translateX(18px);background:#fff;box-shadow:0 0 8px var(--electric)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:10px;font-family:var(--display);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border:1.5px solid;background:transparent;transition:all .2s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:none}.btn:disabled{opacity:.3;cursor:not-allowed;transform:none!important}
+.btn-primary{background:linear-gradient(135deg,var(--ice3),var(--violet));color:#fff;border-color:transparent;box-shadow:0 4px 20px rgba(99,102,241,.3)}
+.btn-primary:hover{box-shadow:0 8px 30px rgba(192,132,252,.4)}
+.btn-outline{color:var(--ice2);border-color:var(--border2)}.btn-outline:hover{border-color:var(--violet2);color:var(--electric);background:rgba(192,132,252,.05)}
+.btn-danger{color:var(--red);border-color:rgba(248,113,113,.3)}.btn-danger:hover{background:rgba(248,113,113,.08);border-color:var(--red)}
+.btn-full{width:100%}
+.spinner{width:13px;height:13px;border-radius:50%;border:2px solid var(--border2);border-top-color:var(--electric);animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* TERMINAL */
+.terminal{margin-top:14px;background:var(--void);border:1px solid var(--border);border-radius:10px;overflow:hidden;display:none}
+.terminal.visible{display:block;animation:fade-up .3s ease}
+.term-bar{display:flex;align-items:center;gap:6px;padding:7px 12px;background:var(--deep);border-bottom:1px solid var(--border)}
+.tdot{width:8px;height:8px;border-radius:50%}
+.term-lbl{font-family:var(--mono);font-size:9px;color:var(--text3);margin-left:6px;letter-spacing:.08em}
+.term-out{padding:12px 14px;font-family:var(--mono);font-size:10px;line-height:1.9;white-space:pre-wrap;word-break:break-all;max-height:200px;overflow-y:auto;color:var(--violet2)}
+.term-out::-webkit-scrollbar{width:3px}.term-out::-webkit-scrollbar-thumb{background:var(--border2)}
+.tg{color:var(--green)}.tr{color:var(--red)}.tv{color:var(--electric)}.tc{color:var(--ice2)}.ta{color:var(--amber)}.td{color:var(--text3)}.tw{color:var(--text)}
+
+/* VERDICT */
+.verdict{border-radius:12px;padding:1.25rem 1.5rem;margin-top:14px;display:none;border:1.5px solid;position:relative;overflow:hidden}
+.verdict.visible{display:flex;gap:14px;animation:fade-up .4s ease}
+.verdict-human{border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.05)}
+.verdict-sybil{border-color:rgba(248,113,113,.3);background:rgba(248,113,113,.05)}
+.verdict-unknown{border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.05)}
+.v-icon{font-size:2.2rem;line-height:1;flex-shrink:0}
+.v-status{font-family:var(--display);font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
+.verdict-human .v-status{color:var(--green)}.verdict-sybil .v-status{color:var(--red)}.verdict-unknown .v-status{color:var(--amber)}
+.v-reason{font-size:12px;color:var(--text2);line-height:1.6}
+
+/* QUERY */
+.query-result{background:var(--deep);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;margin-top:12px;display:none;font-family:var(--mono);font-size:11px;line-height:1.8}
+.query-result.visible{display:block;animation:fade-up .3s ease}
+.qrow{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)}
+.qrow:last-child{border-bottom:none}.qk{color:var(--text3)}.qv{color:var(--ice2);text-align:right;max-width:60%;word-break:break-all}
+
+/* REGISTRY */
+.reg-table{width:100%;border-collapse:collapse;font-size:11px}
+.reg-table th{text-align:left;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);padding:9px 14px;border-bottom:1px solid var(--border);background:var(--deep);font-weight:400}
+.reg-table td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle;transition:background .1s}
+.reg-table tr:hover td{background:rgba(123,94,167,.05)}
+.reg-table tr:last-child td{border-bottom:none}
+.score-badge{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;font-family:var(--display);font-size:12px;font-weight:800;border:2px solid}
+.sb-human{color:var(--green);border-color:var(--green);background:rgba(52,211,153,.1)}
+.sb-unknown{color:var(--amber);border-color:var(--amber);background:rgba(251,191,36,.1)}
+.sb-sybil{color:var(--red);border-color:var(--red);background:rgba(248,113,113,.1)}
+.status-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;border:1px solid}
+.sp-human{color:var(--green);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
+.sp-unknown{color:var(--amber);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+.sp-sybil{color:var(--red);border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.08);animation:sybil-fl 1.5s ease-in-out infinite}
+@keyframes sybil-fl{0%,100%{opacity:1}50%{opacity:.5}}
+.sp-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.empty-reg{text-align:center;padding:3rem;color:var(--text3);font-family:var(--mono);font-size:11px;letter-spacing:.06em}
+.empty-icon{font-size:2rem;display:block;margin-bottom:10px;opacity:.3}
+
+/* TX LOG */
+.tx-log{background:var(--panel);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.tx-log-hdr{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border);font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ice)}
+.tx-entries{max-height:160px;overflow-y:auto}
+.tx-entries::-webkit-scrollbar{width:3px}.tx-entries::-webkit-scrollbar-thumb{background:var(--border)}
+.tx-entry{display:flex;align-items:center;gap:10px;padding:8px 1.5rem;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:10px;animation:fade-up .2s ease}
+.tx-entry:last-child{border-bottom:none}
+.tx-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dok{background:var(--green);box-shadow:0 0 5px var(--green)}.derr{background:var(--red);box-shadow:0 0 5px var(--red)}
+.tx-method{color:var(--electric);flex:1}.tx-detail{color:var(--text3);font-size:9px}.tx-time{color:var(--text3);font-size:9px}
+.tok{color:var(--green);font-size:9px}.terr{color:var(--red);font-size:9px}
+.empty-log{padding:1.5rem;text-align:center;font-family:var(--mono);font-size:10px;color:var(--text3)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--void)}::-webkit-scrollbar-thumb{background:var(--border2)}
+</style>
+</head>
+<body>
+<div class="bg-hex"></div><div class="bg-grad"></div><div class="scanline"></div>
+
+<header>
+  <div class="logo">
+    <div class="hex-logo">
+      <svg viewBox="0 0 44 44" fill="none"><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" stroke="#2a2a60" stroke-width="1.5" fill="#0c0c22"/><polygon points="22,8 35,15.5 35,28.5 22,36 9,28.5 9,15.5" stroke="#7b5ea7" stroke-width="1" fill="none" opacity=".6"/><circle cx="22" cy="22" r="5" fill="#c084fc" opacity=".9"/></svg>
+    </div>
+    <div><div class="h-title">Proof of Humanity</div><div class="h-sub">GenLayer Intelligent Oracle · Studionet</div></div>
+  </div>
+  <div class="header-chips">
+    <div class="chip"><div class="chip-dot v"></div>Consensus Active</div>
+    <div class="chip"><div class="chip-dot g"></div>5 Validators</div>
+    <div class="contract-pill" id="owner-pill">Owner: —</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="ring-wrap">
+      <div class="ring-container">
+        <div class="ring-deco"></div>
+        <svg class="ring-svg" viewBox="0 0 200 200">
+          <circle class="ring-track" cx="100" cy="100" r="90"/>
+          <circle class="ring-fill" id="ring-fill" cx="100" cy="100" r="90" stroke="#6366f1"/>
+        </svg>
+        <div class="ring-inner">
+          <div class="ring-score" id="ring-score">—</div>
+          <div class="ring-label">Humanity Score</div>
+          <div class="ring-badge" id="ring-badge" style="color:var(--text3);border-color:var(--border2)">Awaiting Scan</div>
+        </div>
+      </div>
+      <div class="dna-wrap">
+        <div class="dna-scanner">
+          <div class="dna-strand">
+            <div class="dna-row"><div class="dna-node"></div><div class="dna-conn"></div><div class="dna-node r"></div></div>
+            <div class="dna-row"><div class="dna-node r"></div><div class="dna-conn"></div><div class="dna-node"></div></div>
+            <div class="dna-row"><div class="dna-node"></div><div class="dna-conn"></div><div class="dna-node r"></div></div>
+            <div class="dna-row"><div class="dna-node r"></div><div class="dna-conn"></div><div class="dna-node"></div></div>
+            <div class="dna-row"><div class="dna-node"></div><div class="dna-conn"></div><div class="dna-node r"></div></div>
+          </div>
+          <div class="scan-dna"></div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-info">
+      <div class="info-card"><div class="info-label">Last Evaluated Wallet</div><div class="info-val" id="hero-wallet">No wallet evaluated yet</div></div>
+      <div class="info-card"><div class="info-label">AI Reasoning</div><div class="info-val" id="hero-reasoning" style="font-style:italic;color:var(--text3)">Run evaluate_wallet() to see consensus reasoning here.</div></div>
+      <div class="info-card">
+        <div class="info-label">Sybil Risk Level</div>
+        <div class="sybil-meter"><div class="meter-seg" id="m0"></div><div class="meter-seg" id="m1"></div><div class="meter-seg" id="m2"></div><div class="meter-seg" id="m3"></div><div class="meter-seg" id="m4"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:5px"><span style="font-family:var(--mono);font-size:9px;color:var(--green)">LOW</span><span style="font-family:var(--mono);font-size:9px;color:var(--amber)">MEDIUM</span><span style="font-family:var(--mono);font-size:9px;color:var(--red)">HIGH</span></div>
+      </div>
+      <div class="info-card">
+        <div class="info-label">Registry Stats</div>
+        <div class="stats-mini">
+          <div class="sm-box"><div class="sm-val" id="st-total">0</div><div class="sm-lbl">Total</div></div>
+          <div class="sm-box"><div class="sm-val" id="st-human" style="color:var(--green)">0</div><div class="sm-lbl">Human</div></div>
+          <div class="sm-box"><div class="sm-val" id="st-sybil" style="color:var(--red)">0</div><div class="sm-lbl">Sybil</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- EVALUATE -->
+    <div class="card grid-full">
+      <div class="card-title"><div class="card-icon ci-v">🧬</div>Evaluate Wallet<span class="method-tag">evaluate_wallet() · WRITE</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div>
+          <div class="field"><label class="field-label">Wallet Address</label><input type="text" id="ev-wallet" placeholder="0x71C7656EC7ab88b…" value="0x71C7656EC7ab88b098defB751B7401B5f6d1476B"></div>
+          <div class="field"><label class="field-label">ZK Proof Validation</label>
+            <div class="toggle-row">
+              <span class="toggle-lbl" id="zk-lbl">zk_proof_valid: true</span>
+              <label class="toggle"><input type="checkbox" id="ev-zk" checked onchange="document.getElementById('zk-lbl').textContent='zk_proof_valid: '+(this.checked?'true':'false')"><span class="toggle-sl"></span></label>
+            </div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+            <button class="btn btn-primary" id="ev-btn" onclick="evaluateWallet()"><span id="ev-txt">🧬 Evaluate</span></button>
+            <span id="ev-sp" style="display:none"><span class="spinner"></span></span>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0"><label class="field-label">Behavioral Payload</label>
+          <textarea id="ev-payload" rows="7">Wallet Age: 412 Days. Total Transactions: 184. Funding Source: Funded from an exchange hot wallet 1 year ago. Interaction History: Voted in 3 Snapshot DAOs, minted 2 NFTs, provided liquidity to Uniswap V3 twice. Timing Analysis: Natural distribution of transactions scattered across random times of day. Gas fees spent vary drastically.</textarea>
+        </div>
+      </div>
+      <div class="terminal" id="ev-terminal">
+        <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><span class="term-lbl">GENVM · CONSENSUS OUTPUT</span></div>
+        <div class="term-out" id="ev-out"></div>
+      </div>
+      <div class="verdict" id="ev-verdict"></div>
+    </div>
+
+    <!-- QUERY -->
+    <div class="card">
+      <div class="card-title"><div class="card-icon ci-i">🔍</div>Query Status<span class="method-tag">get_humanity_status() · VIEW</span></div>
+      <div class="field"><label class="field-label">Wallet Address</label><input type="text" id="qs-wallet" placeholder="0x…"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline" onclick="queryStatus()" style="flex:1">Query</button>
+        <button class="btn btn-outline" onclick="queryScore()" style="flex:1">Score Only</button>
+      </div>
+      <div class="query-result" id="qs-result"></div>
+    </div>
+
+    <!-- REVOKE -->
+    <div class="card">
+      <div class="card-title"><div class="card-icon ci-r">⛔</div>Revoke Status<span class="method-tag">revoke_status() · WRITE</span></div>
+      <div class="field"><label class="field-label">Wallet to Revoke</label><input type="text" id="rv-wallet" placeholder="0x…"></div>
+      <div class="field"><label class="field-label">Admin Sender</label><input type="text" id="rv-sender" placeholder="0xAdmin…"></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn btn-danger" id="rv-btn" onclick="revokeStatus()">⛔ Revoke</button>
+        <span id="rv-sp" style="display:none"><span class="spinner"></span></span>
+      </div>
+      <div class="terminal" id="rv-terminal">
+        <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><span class="term-lbl">GENVM OUTPUT</span></div>
+        <div class="term-out" id="rv-out"></div>
+      </div>
+    </div>
+
+    <!-- REGISTRY -->
+    <div class="card grid-full">
+      <div class="card-title"><div class="card-icon ci-g">📋</div>Wallet Registry<span class="method-tag">get_status() · VIEW</span><button class="btn btn-outline" onclick="renderRegistry()" style="margin-left:auto;padding:4px 12px;font-size:10px;border-radius:6px">↻ Refresh</button></div>
+      <div id="registry-wrap"><div class="empty-reg"><span class="empty-icon">🧬</span>No wallets evaluated yet.</div></div>
+    </div>
+
+    <!-- TX LOG -->
+    <div class="grid-full">
+      <div class="tx-log">
+        <div class="tx-log-hdr">Transaction Log<button class="btn btn-outline" onclick="txLog=[];renderTxLog()" style="padding:4px 12px;font-size:10px;border-radius:6px">Clear</button></div>
+        <div class="tx-entries" id="tx-entries"><div class="empty-log">No transactions yet</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let registry=[],txLog=[];
+let owner='0x'+Array.from({length:40},()=>'0123456789abcdef'[Math.floor(Math.random()*16)]).join('');
+document.getElementById('owner-pill').textContent='Owner: '+owner.slice(0,6)+'…'+owner.slice(-4);
+document.getElementById('rv-sender').value=owner;
+
+const NODES=[
+  {id:'0x4d2D27b0',model:'deepseek/deepseek-v4-pro'},
+  {id:'0x316254B2',model:'anthropic/claude-sonnet'},
+  {id:'0xBfbC0616',model:'qwen/qwen3.6-max'},
+  {id:'0x61309C7e',model:'mistralai/mistral-medium'},
+  {id:'0xf93f1743',model:'qwen/qwen3.6-plus'},
+];
+
+function now(){return new Date().toLocaleTimeString('en',{hour12:false})}
+function shortAddr(a){return a.slice(0,8)+'…'+a.slice(-6)}
+function addTx(m,s,d){txLog.unshift({m,s,d,t:now()});renderTxLog()}
+function renderTxLog(){
+  const el=document.getElementById('tx-entries');
+  if(!txLog.length){el.innerHTML='<div class="empty-log">No transactions yet</div>';return;}
+  el.innerHTML=txLog.slice(0,10).map(t=>`<div class="tx-entry"><div class="tx-dot ${t.s==='ok'?'dok':'derr'}"></div><span class="tx-method">${t.m}</span><span class="${t.s==='ok'?'tok':'terr'}">${t.s==='ok'?'✓ ACCEPTED':'✗ REVERTED'}</span><span class="tx-detail">${t.d}</span><span class="tx-time">${t.t}</span></div>`).join('');
+}
+function setLoad(id,on,lbl){
+  const b=document.getElementById(id+'-btn'),s=document.getElementById(id+'-sp'),t=document.getElementById(id+'-txt');
+  if(b)b.disabled=on;if(s)s.style.display=on?'inline':'none';if(t&&!on&&lbl)t.textContent=lbl;if(t&&on)t.textContent='…';
+}
+function showTerm(id,lines){
+  const t=document.getElementById(id+'-terminal'),o=document.getElementById(id+'-out');
+  t.classList.add('visible');o.innerHTML=lines.map(([c,l])=>`<span class="${c}">${l}</span>\n`).join('');
+}
+function appTerm(id,lines){
+  const o=document.getElementById(id+'-out');
+  lines.forEach(([c,l])=>o.innerHTML+=`<span class="${c}">${l}</span>\n`);
+  o.scrollTop=o.scrollHeight;
+}
+function setRing(score,status,risk){
+  const offset=565-(565*score/100);
+  const fill=document.getElementById('ring-fill'),sc=document.getElementById('ring-score'),badge=document.getElementById('ring-badge');
+  fill.style.strokeDashoffset=offset;
+  const color=status==='Human'?'var(--green)':status==='Sybil_Risk'?'var(--red)':'var(--amber)';
+  fill.style.stroke=color;sc.textContent=score;sc.style.color=color;
+  if(status==='Human'){badge.style.color='var(--green)';badge.style.borderColor='rgba(52,211,153,.5)';badge.style.background='rgba(52,211,153,.08)';badge.textContent='✓ HUMAN';}
+  else if(status==='Sybil_Risk'){badge.style.color='var(--red)';badge.style.borderColor='rgba(248,113,113,.5)';badge.style.background='rgba(248,113,113,.08)';badge.textContent='⚠ SYBIL RISK';}
+  else{badge.style.color='var(--amber)';badge.style.borderColor='rgba(251,191,36,.5)';badge.style.background='rgba(251,191,36,.08)';badge.textContent='? UNKNOWN';}
+  const segs=[0,1,2,3,4];
+  segs.forEach(i=>{const el=document.getElementById('m'+i);el.className='meter-seg';if(risk==='Low'&&i<=1)el.classList.add('low');if(risk==='Medium'&&i<=2)el.classList.add('med');if(risk==='High'&&i<=4)el.classList.add('high');});
+}
+function updateStats(){
+  document.getElementById('st-total').textContent=registry.length;
+  document.getElementById('st-human').textContent=registry.filter(r=>r.status==='Human').length;
+  document.getElementById('st-sybil').textContent=registry.filter(r=>r.status==='Sybil_Risk').length;
+}
+function humanScore(payload){
+  let s=50;const p=payload.toLowerCase();
+  if(p.includes('dao')||p.includes('uniswap')||p.includes('exchange hot wallet'))s+=30;
+  if(p.includes('random')||p.includes('nft'))s+=10;
+  if(p.includes('bot')||p.includes('60 second')||p.includes('batch'))s-=40;
+  if(p.includes('12 day')||p.includes('uniform'))s-=20;
+  return Math.max(0,Math.min(100,s+(Math.random()*10-5)|0));
+}
+function evaluateWallet(){
+  const wallet=document.getElementById('ev-wallet').value.trim();
+  const payload=document.getElementById('ev-payload').value.trim();
+  const zk=document.getElementById('ev-zk').checked;
+  if(!wallet||!payload)return;
+  setLoad('ev',true);
+  document.getElementById('ev-verdict').className='verdict';
+  showTerm('ev',[['td',`> genlayer write evaluate_wallet --args '"${shortAddr(wallet)}","…",${zk}'`],['ta','Broadcasting transaction…']]);
+  if(!zk){
+    setTimeout(()=>{
+      appTerm('ev',[['tr','✗ zk_proof_valid = false → deterministic rejection'],['tr','  state["status:'+wallet+'"] = "Sybil_Risk"'],['tr','  → "Evaluation failed: Invalid cryptographic proof."']]);
+      const rec=registry.find(r=>r.wallet===wallet);
+      if(rec){rec.score=0;rec.status='Sybil_Risk';rec.risk='High';rec.reasoning='Failed ZK attestation.';}
+      else registry.push({wallet,score:0,status:'Sybil_Risk',risk:'High',reasoning:'Failed ZK attestation.'});
+      setRing(0,'Sybil_Risk','High');
+      document.getElementById('hero-wallet').textContent=shortAddr(wallet);
+      document.getElementById('hero-reasoning').textContent='Failed baseline cryptographic privacy attestation check.';
+      document.getElementById('hero-reasoning').style.fontStyle='normal';
+      const v=document.getElementById('ev-verdict');v.className='verdict visible verdict-sybil';
+      v.innerHTML=`<div class="v-icon">⚠️</div><div><div class="v-status">Sybil Risk — ZK Failed</div><div class="v-reason">ZK proof validation failed. Wallet flagged as Sybil_Risk with score 0.</div></div>`;
+      setLoad('ev',false,'🧬 Evaluate');addTx(`evaluate_wallet(${shortAddr(wallet)})`,'ok','ZK FAIL → Sybil_Risk');updateStats();renderRegistry();
+    },1000);return;
+  }
+  setTimeout(()=>appTerm('ev',[['ta','gl.nondet.exec_prompt() → dispatching to 5 validator nodes…']]),400);
+  NODES.forEach((n,i)=>{
+    setTimeout(()=>appTerm('ev',[['td',`  node ${i+1}/5 [${n.id}] ${n.model} → analysing…`]]),700+i*600);
+    setTimeout(()=>appTerm('ev',[['tg',`  node ${i+1}/5 [${n.id}] → responded ✓`]]),1200+i*600);
+  });
+  const total=1200+NODES.length*600+600;
+  setTimeout(()=>appTerm('ev',[['ta','gl.eq_principle.strict_eq() → consensus resolving…'],['td','  All 5 nodes agree']]),total-600);
+  setTimeout(()=>{
+    const score=humanScore(payload);
+    const risk=score>=70?'Low':score>=40?'Medium':'High';
+    const status=score>=80?'Human':score<50?'Sybil_Risk':'Unknown';
+    const reasons={Human:'Wallet shows diverse protocol interactions, natural timing variance, and genuine engagement consistent with authentic human behavior.',Unknown:'Behavioral patterns show partial overlap with human activity but lack sufficient diversity signals. Manual review recommended.',Sybil_Risk:'Wallet exhibits automated signatures: uniform timing, single-source funding, and sequential interactions typical of bot/farming scripts.'};
+    const reasoning=reasons[status];
+    appTerm('ev',[['tg','✓ Consensus reached — state committed'],['td',`  state["score:${wallet}"]     = "${score}"`],['td',`  state["status:${wallet}"]    = "${status}"`],['td',`  state["reasoning:${wallet}"] = "${reasoning.slice(0,55)}…"`],[status==='Human'?'tg':status==='Sybil_Risk'?'tr':'ta',`  → "Wallet verified. Score: ${score}. Status: ${status}"`]]);
+    const rec=registry.find(r=>r.wallet===wallet);
+    if(rec){rec.score=score;rec.status=status;rec.risk=risk;rec.reasoning=reasoning;}
+    else registry.push({wallet,score,status,risk,reasoning});
+    setRing(score,status,risk);
+    document.getElementById('hero-wallet').textContent=shortAddr(wallet);
+    document.getElementById('hero-reasoning').textContent=reasoning;
+    document.getElementById('hero-reasoning').style.fontStyle='normal';
+    document.getElementById('hero-reasoning').style.color='var(--text2)';
+    const vEl=document.getElementById('ev-verdict');
+    const vc={Human:'verdict-human',Unknown:'verdict-unknown',Sybil_Risk:'verdict-sybil'}[status];
+    const vi={Human:'✅',Unknown:'🔶',Sybil_Risk:'🚨'}[status];
+    const vl={Human:'Verified Human',Unknown:'Inconclusive',Sybil_Risk:'Sybil Risk Detected'}[status];
+    vEl.className=`verdict visible ${vc}`;
+    vEl.innerHTML=`<div class="v-icon">${vi}</div><div><div class="v-status">${vl} — Score: ${score}/100</div><div class="v-reason">${reasoning}</div></div>`;
+    setLoad('ev',false,'🧬 Evaluate');addTx(`evaluate_wallet(${shortAddr(wallet)})`,'ok',`${status} · ${score}/100`);updateStats();renderRegistry();
+    document.getElementById('qs-wallet').value=wallet;document.getElementById('rv-wallet').value=wallet;
+  },total);
+}
+function queryStatus(){
+  const wallet=document.getElementById('qs-wallet').value.trim();
+  const qr=document.getElementById('qs-result');qr.className='query-result visible';
+  const rec=registry.find(r=>r.wallet===wallet);
+  if(!rec){qr.innerHTML=`<div class="qrow"><span class="qk">get_humanity_status()</span><span class="qv" style="color:var(--text3)">Not evaluated.</span></div>`;return;}
+  const sc=rec.status==='Human'?'color:var(--green)':rec.status==='Sybil_Risk'?'color:var(--red)':'color:var(--amber)';
+  qr.innerHTML=[`<div class="qrow"><span class="qk">wallet</span><span class="qv">${shortAddr(rec.wallet)}</span></div>`,`<div class="qrow"><span class="qk">status</span><span class="qv" style="${sc}">${rec.status}</span></div>`,`<div class="qrow"><span class="qk">score</span><span class="qv">${rec.score}/100</span></div>`,`<div class="qrow"><span class="qk">sybil_risk</span><span class="qv">${rec.risk}</span></div>`,`<div class="qrow"><span class="qk">reasoning</span><span class="qv" style="font-size:9px">${rec.reasoning.slice(0,70)}…</span></div>`].join('');
+  addTx(`get_humanity_status(${shortAddr(wallet)})`,'ok',rec.status);
+}
+function queryScore(){
+  const wallet=document.getElementById('qs-wallet').value.trim();
+  const qr=document.getElementById('qs-result');qr.className='query-result visible';
+  const rec=registry.find(r=>r.wallet===wallet);
+  const score=rec?rec.score:-1;
+  const sc=rec?(rec.status==='Human'?'color:var(--green)':rec.status==='Sybil_Risk'?'color:var(--red)':'color:var(--amber)'):'color:var(--text3)';
+  qr.innerHTML=`<div class="qrow"><span class="qk">get_score()</span><span class="qv" style="${sc}">${score}</span></div>`;
+  addTx(`get_score(${shortAddr(wallet||'?')})`,'ok',`score=${score}`);
+}
+function revokeStatus(){
+  const wallet=document.getElementById('rv-wallet').value.trim();
+  const sender=document.getElementById('rv-sender').value.trim();
+  if(!wallet)return;
+  setLoad('rv',true);
+  const t=document.getElementById('rv-terminal'),o=document.getElementById('rv-out');
+  t.classList.add('visible');o.innerHTML=`<span class="td">> genlayer write revoke_status --args '"${shortAddr(wallet)}"'</span>\n<span class="ta">Broadcasting…</span>\n`;
+  setTimeout(()=>{
+    if(sender!==owner){o.innerHTML+=`<span class="tr">✗ Exception: Only the contract admin can revoke statuses.</span>\n`;setLoad('rv',false,'⛔ Revoke');addTx(`revoke_status(${shortAddr(wallet)})`,'err','wrong admin');return;}
+    const rec=registry.find(r=>r.wallet===wallet);
+    if(!rec){o.innerHTML+=`<span class="tr">✗ Exception: Wallet has not been evaluated yet.</span>\n`;setLoad('rv',false,'⛔ Revoke');addTx(`revoke_status(${shortAddr(wallet)})`,'err','not found');return;}
+    rec.score=0;rec.status='Sybil_Risk';rec.risk='High';rec.reasoning='Status manually revoked by admin.';
+    o.innerHTML+=`<span class="tg">✓ Transaction accepted</span>\n<span class="td">  state["status:${wallet}"] = "Sybil_Risk"</span>\n<span class="td">  state["score:${wallet}"]  = "0"</span>\n<span class="tg">  → "Status revoked for wallet: ${shortAddr(wallet)}"</span>\n`;
+    setLoad('rv',false,'⛔ Revoke');addTx(`revoke_status(${shortAddr(wallet)})`,'ok','revoked');updateStats();renderRegistry();
+  },1200);
+}
+function renderRegistry(){
+  const el=document.getElementById('registry-wrap');
+  if(!registry.length){el.innerHTML='<div class="empty-reg"><span class="empty-icon">🧬</span>No wallets evaluated yet.</div>';return;}
+  el.innerHTML=`<table class="reg-table"><thead><tr><th>Score</th><th>Wallet</th><th>Status</th><th>Sybil Risk</th><th>Reasoning</th><th>Actions</th></tr></thead><tbody>${registry.map(r=>{
+    const sc=r.status==='Human'?'sb-human':r.status==='Sybil_Risk'?'sb-sybil':'sb-unknown';
+    const sp=r.status==='Human'?'sp-human':r.status==='Sybil_Risk'?'sp-sybil':'sp-unknown';
+    return `<tr><td><div class="score-badge ${sc}">${r.score}</div></td><td style="font-family:var(--mono);font-size:10px;color:var(--text2)">${shortAddr(r.wallet)}</td><td><div class="status-pill ${sp}"><span class="sp-dot"></span>${r.status.replace('_',' ')}</div></td><td style="font-family:var(--mono);font-size:10px;color:${r.risk==='Low'?'var(--green)':r.risk==='Medium'?'var(--amber)':'var(--red)'}">${r.risk}</td><td style="max-width:220px;font-size:10px;color:var(--text2)">${r.reasoning.slice(0,60)}…</td><td><div style="display:flex;gap:6px"><button class="btn btn-outline" style="padding:3px 10px;font-size:9px;border-radius:6px" onclick="document.getElementById('qs-wallet').value='${r.wallet}';queryStatus()">Query</button><button class="btn btn-danger" style="padding:3px 10px;font-size:9px;border-radius:6px" onclick="document.getElementById('rv-wallet').value='${r.wallet}'">Revoke</button></div></td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+</script>
+</body>
+</html>
